@@ -1,0 +1,59 @@
+# ========================================================
+# Archivo: docker-compose.yml (Integración Multimodal)
+# ========================================================
+services:
+  # --------------------------------------------------------
+  # ENTORNO POSTGRESQL (Aporte de tu compañero)
+  # --------------------------------------------------------
+  postgres:
+    image: postgres:16
+    container_name: postgres_lab
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: rootpassword
+      POSTGRES_DB: lab_multimodal
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./schema_postgres.sql:/docker-entrypoint-initdb.d/schema_postgres.sql
+
+  # Cliente gráfico para PostgreSQL
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_lab
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@unicaes.edu
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+
+  # --------------------------------------------------------
+  # ENTORNO MYSQL (Tu aporte técnico)
+  # --------------------------------------------------------
+  mysql-db:
+    image: mysql:8.0
+    restart: always
+    container_name: mysql_lab22
+    command: --log-bin-trust-function-creators=1
+    env_file:
+      - .env
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "${MYSQL_PORT}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./schema_mysql.sql:/docker-entrypoint-initdb.d/schema.sql
+
+# --------------------------------------------------------
+# VOLÚMENES DE PERSISTENCIA INDEPENDIENTES
+# --------------------------------------------------------
+volumes:
+  postgres_data:
+  mysql_data:
